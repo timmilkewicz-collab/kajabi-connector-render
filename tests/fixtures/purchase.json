@@ -1,0 +1,15 @@
+{
+  "id": "evt_purchase_001",
+  "event": "purchase",
+  "created_at": "2026-06-11T12:00:00.000Z",
+  "data": {
+    "id": "txn_123",
+    "email": "student@example.com",
+    "first_name": "Ada",
+    "last_name": "Lovelace",
+    "offer_id": "off_99",
+    "offer_title": "Foundations Cohort",
+    "amount": 997.0,
+    "currency": "USD"
+  }
+}

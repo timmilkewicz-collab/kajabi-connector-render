@@ -1,0 +1,29 @@
+# Render Blueprint — kajabi-connector (no Firebase Blaze required)
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: kajabi-connector
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build && npm prune --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: FIRESTORE_SYNC_ENABLED
+        value: "true"
+      - key: REDACTION_SALT
+        sync: false
+      - key: KAJABI_WEBHOOK_SECRET
+        sync: false
+      - key: KAJABI_SIGNATURE_SECRET
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        value: osiris-rising

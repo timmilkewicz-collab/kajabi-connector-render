@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+
+# Private webhook storage — never commit raw payloads
+raw_events/
+processed_events/
+connector_sync/
+
+# Logs and runtime
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,12 @@
+{
+  "id": "evt_payment_001",
+  "event_type": "payment_succeeded",
+  "occurred_at": "2026-06-11T13:00:00.000Z",
+  "data": {
+    "transaction_id": "pay_456",
+    "email": "member@acme.org",
+    "offer_title": "Monthly Membership",
+    "amount_cents": 4900,
+    "currency": "USD"
+  }
+}
