@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { verifyKajabiWebhook } from "../../src/kajabi/verifyKajabiWebhook.js";
 import { buildIdempotencyKey, IdempotencyStore } from "../../src/security/idempotency.js";
+import { headersWithQuerySecret } from "../../src/server/routes/kajabi-webhooks.js";
 
 describe("verifyKajabiWebhook", () => {
   it("accepts matching shared secret header", () => {
@@ -20,6 +21,17 @@ describe("verifyKajabiWebhook", () => {
       sharedSecret: "test-secret",
     });
     expect(result.ok).toBe(false);
+  });
+
+  it("accepts query string shared secret through the webhook route adapter", () => {
+    const headers = headersWithQuerySecret({}, { secret: "test-secret" });
+    const result = verifyKajabiWebhook({
+      rawBody: "{}",
+      headers,
+      sharedSecret: "test-secret",
+    });
+    expect(result.ok).toBe(true);
+    expect(result.strategy).toBe("shared_secret");
   });
 });
 

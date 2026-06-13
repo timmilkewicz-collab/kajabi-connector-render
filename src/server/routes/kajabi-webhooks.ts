@@ -20,11 +20,41 @@ export interface WebhookDeps {
   idempotency: IdempotencyStore;
 }
 
+function firstString(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.find((candidate): candidate is string => typeof candidate === "string");
+  }
+
+  return undefined;
+}
+
+export function headersWithQuerySecret(
+  headers: Request["headers"],
+  query: Request["query"],
+): Request["headers"] {
+  const querySecret =
+    firstString(query.secret) ?? firstString(query.webhook_secret);
+
+  if (!querySecret) {
+    return headers;
+  }
+
+  return {
+    ...headers,
+    "x-webhook-secret": querySecret,
+  };
+}
+
 export function createKajabiWebhookRouter(deps: WebhookDeps): Router {
   const router = createRouter();
   const useFirestore = isFirestoreSyncConfigured(deps.env);
 
   router.post("/kajabi", async (req: Request, res: Response) => {
+    const webhookHeaders = headersWithQuerySecret(req.headers, req.query);
     const rawBody =
       typeof req.body === "string"
         ? req.body
@@ -37,7 +67,7 @@ export function createKajabiWebhookRouter(deps: WebhookDeps): Router {
         const db = getFirestoreClient(deps.env);
         const result = await processKajabiWebhookForFirestore(db, {
           rawBody,
-          headers: req.headers,
+          headers: webhookHeaders,
           env: deps.env,
         });
         res.status(result.status).json(result.body);
@@ -55,7 +85,7 @@ export function createKajabiWebhookRouter(deps: WebhookDeps): Router {
 
     const result = await processKajabiWebhook({
       rawBody,
-      headers: req.headers,
+      headers: webhookHeaders,
       env: deps.env,
       rawStore: deps.rawStore,
       processedStore: deps.processedStore,
